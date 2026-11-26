@@ -1,0 +1,10 @@
+# Compiled Java class files
+*.class
+
+# Runtime/backup files
+students.bak
+
+# IDE/editor folders (optional common ignores)
+.idea/
+.vscode/
+*.iml
