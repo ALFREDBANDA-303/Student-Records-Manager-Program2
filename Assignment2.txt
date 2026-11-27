@@ -1,0 +1,261 @@
+DMI ST. JOHN THE BAPTIST UNIVERSITY, MANGOCHI
+DEPARTMENT OF COMPUTER SCIENCE AND INFORMATION TECHNOLOGY
+
+ASSIGNMENT 2
+
+Course: Programming in Java (351 CS 2204)
+Programme: BSc
+Question: 2 - I/O Streams, Utility Classes and Event Handling
+
+Full Name: ALFRED BANDA 
+Registration Number: 25311351001
+Total Marks: 20
+Submission Deadline: Friday, 27 November 2026
+
+
+QUESTION 2: STUDENT RECORDS MANAGER
+
+Introduction
+
+Java provides graphical user interface components, event listeners, utility
+classes, collections and input/output streams that can be combined to create
+useful desktop applications. This essay describes a Student Records Manager
+implemented with Swing. The program accepts a student's name, course and mark;
+creates and displays records; saves and loads them from files; allows the most
+recent addition to be undone; and provides a console search. It demonstrates
+the required Java concepts through the use of ActionListener, WindowAdapter,
+Random, Date, GregorianCalendar, Vector, Enumeration, Stack, character and byte
+streams, StringTokenizer and Scanner.
+
+Body
+
+1. Graphical interface and event handling
+
+The application window is a JFrame containing text fields for the student's
+name, course and mark, a text area for displaying records, and five buttons:
+Add, Save, Load, Display and Undo. Swing components make it possible for a user
+to interact with the program without entering every instruction in the
+console.
+
+Each button is registered with an ActionListener. When a button is clicked,
+actionPerformed checks which button produced the event and calls the
+corresponding method. A WindowAdapter handles the window-closing event. The
+adapter can ask the user to confirm before the application exits.
+
+Example:
+
+    addButton.addActionListener(this);
+    saveButton.addActionListener(this);
+
+    public void actionPerformed(ActionEvent event) {
+        if (event.getSource() == addButton) {
+            addStudent();
+        } else if (event.getSource() == saveButton) {
+            saveRecords();
+        }
+    }
+
+    addWindowListener(new WindowAdapter() {
+        public void windowClosing(WindowEvent event) {
+            dispose();
+        }
+    });
+
+2. Student IDs and date and time
+
+Each new record needs an ID that is not already in the current Vector. The
+Random class generates an ID in the range from 1000 to 9999. Before returning
+the ID, the program checks existing records and generates another ID if a
+duplicate is found. When records are loaded, they are placed in the Vector, so
+new IDs are also checked against the loaded records.
+
+The record's date and time are captured when it is added. GregorianCalendar
+provides the current calendar date and time, and its getTime() method returns
+the value as a Date object.
+
+Example:
+
+    Random random = new Random();
+    int id;
+    boolean duplicate;
+
+    do {
+        id = 1000 + random.nextInt(9000);
+        duplicate = false;
+        for (Student existing : studentRecords) {
+            if (existing.getStudentId() == id) {
+                duplicate = true;
+                break;
+            }
+        }
+    } while (duplicate);
+
+    GregorianCalendar calendar = new GregorianCalendar();
+    Date dateAdded = calendar.getTime();
+
+The generated ID and Date are stored as fields in the Student object together
+with the name, course and mark.
+
+3. Storing and displaying records with Vector and Enumeration
+
+The application stores Student objects in a Vector<Student>. A Vector can
+grow as records are added. To display the records, the program obtains an
+Enumeration from the Vector and visits each element until no elements remain.
+This demonstrates the elements(), hasMoreElements() and nextElement()
+operations.
+
+Example:
+
+    Enumeration<Student> records = studentRecords.elements();
+    while (records.hasMoreElements()) {
+        Student student = records.nextElement();
+        displayArea.append(student.toString() + "\n");
+    }
+
+The display operation presents each student's ID, name, course, mark and
+date added in the application's text area.
+
+4. Undo using Stack
+
+The program keeps a Stack<Student> for undo operations. Whenever a student is
+added, that Student object is pushed onto the stack. The most recently added
+record is at the top. Before undoing, empty() checks that the stack contains a
+record. peek() can inspect the most recent record, and pop() removes it from
+the stack. The same record is then removed from the Vector.
+
+Example:
+
+    if (!undoStack.empty()) {
+        Student mostRecent = undoStack.peek();
+        undoStack.pop();
+        studentRecords.remove(mostRecent);
+    }
+
+If the stack is empty, the program displays a message instead of attempting
+to remove a record.
+
+5. Saving records with character and byte streams
+
+The Save operation writes all records to students.txt. A BufferedWriter around
+a FileWriter is a character stream suitable for writing text. Each record is
+written on a separate line, with its ID, name, course, mark and date separated
+by commas. The program also writes a backup copy to students.bak using a
+FileOutputStream, which is a byte stream.
+
+Example:
+
+    try (BufferedWriter writer =
+             new BufferedWriter(new FileWriter("students.txt"))) {
+        for (Student student : studentRecords) {
+            writer.write(student.toFileString());
+            writer.newLine();
+        }
+    } catch (IOException exception) {
+        System.out.println("Could not save records: "
+                + exception.getMessage());
+    }
+
+An example line in students.txt is:
+
+    4821,Alice Johnson,Computer Science,85.5,27/11/2026 09:15:30
+
+After writing the text file, FileOutputStream writes the backup data to
+students.bak. Both operations are enclosed in exception handling so that a
+file access problem is reported rather than silently ignored.
+
+6. Loading records with FileReader and StringTokenizer
+
+The Load operation reads students.txt using a FileReader, usually wrapped in a
+BufferedReader so the program can read the file one line at a time. For each
+line, StringTokenizer separates the comma-delimited fields. The program
+converts the ID and mark to numeric values, parses the date, constructs a
+Student object and adds it to a new Vector. After a successful read, the
+program replaces the current records with the loaded records and refreshes the
+display.
+
+Example:
+
+    try (BufferedReader reader =
+             new BufferedReader(new FileReader("students.txt"))) {
+        Vector<Student> loadedRecords = new Vector<Student>();
+        SimpleDateFormat dateFormat =
+                new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
+        String line;
+        while ((line = reader.readLine()) != null) {
+            StringTokenizer fields = new StringTokenizer(line, ",");
+            if (fields.countTokens() < 5) {
+                continue;
+            }
+
+            try {
+                int id = Integer.parseInt(fields.nextToken().trim());
+                String name = fields.nextToken().trim();
+                String course = fields.nextToken().trim();
+                double mark = Double.parseDouble(fields.nextToken().trim());
+                String dateText = fields.nextToken().trim();
+                Date dateAdded = dateFormat.parse(dateText);
+                loadedRecords.add(
+                        new Student(id, name, course, mark, dateAdded));
+            } catch (NumberFormatException | ParseException exception) {
+                System.out.println("Skipping invalid record: " + line);
+            }
+        }
+
+        studentRecords.clear();
+        studentRecords.addAll(loadedRecords);
+    } catch (IOException exception) {
+        System.out.println("Could not load records: "
+                + exception.getMessage());
+    }
+
+In this file format, commas separate fields, so names and course names should
+not themselves contain commas unless an escaping or quoting format is added.
+Invalid or incomplete lines should be reported or skipped rather than treated
+as valid records.
+
+7. Console search using Scanner
+
+In addition to the graphical interface, the application provides a console
+option for searching by student name. Scanner reads the search text from
+System.in. The program compares the entered name with stored names without
+regard to letter case and prints matching Student records. An exit word ends
+the search loop. Running the console search on a separate thread allows the
+Swing interface to remain responsive while the console waits for input.
+
+Example:
+
+    Scanner scanner = new Scanner(System.in);
+    System.out.print("Enter student name to search: ");
+    String query = scanner.nextLine().trim();
+
+    for (Student student : studentRecords) {
+        if (student.getName().equalsIgnoreCase(query)) {
+            System.out.println(student);
+        }
+    }
+
+If no record matches the name, the program prints a message stating that no
+matching student was found.
+
+8. Validation and exception handling
+
+Before adding a record, the program checks that the name, course and mark
+fields are not empty. Double.parseDouble converts the mark text to a number;
+if the text is not numeric, NumberFormatException is caught and the user is
+shown an appropriate error message. The mark is also checked to ensure it is
+finite and between 0 and 100 inclusive. File operations catch IOException and
+show or print a message that explains the failure. These checks prevent
+invalid input and file errors from terminating normal program operation.
+
+Conclusion
+
+The Student Records Manager combines Swing event handling with Java utility
+classes, collections and input/output streams to manage student information.
+ActionListener responds to button clicks, while WindowAdapter handles window
+closing. Random creates IDs, GregorianCalendar and Date record when a student
+was added, Vector stores records, Enumeration displays them, and Stack
+supports undo. FileWriter and BufferedWriter save the text records,
+FileOutputStream creates a byte-stream backup, and FileReader with
+StringTokenizer loads records. Scanner provides a console search option.
+Input validation and exception handling make the application clearer and more
+reliable for its users.

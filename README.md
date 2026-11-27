@@ -11,7 +11,7 @@ A Java Swing desktop application for managing student records. This project was 
 - **Swing GUI** with fields for Student Name, Course, and Mark
 - **Buttons**: Add, Save, Load, Display, Undo
 - **Display area** using `JTextArea` inside a `JScrollPane`
-- **Unique Student ID generation** using `Random`
+- **Unique Student ID generation** using `Random`, with duplicate checks against existing records
 - **Date/time capture** when a student is added using `GregorianCalendar` and `Date`
 - **Record storage** in `Vector<Student>`
 - **Record traversal/display** using `Enumeration` (`elements()`, `hasMoreElements()`, `nextElement()`)
@@ -74,7 +74,7 @@ The Swing GUI will open, and the console will also prompt for student name searc
 
 ### GUI Buttons
 
-- **Add**: Enter Name, Course, and Mark (0–100), then click Add. A unique ID and timestamp are generated automatically.
+- **Add**: Enter Name, Course, and Mark (0–100), then click Add. A unique random ID and timestamp are generated automatically.
 - **Display**: Shows all current student records in the display area.
 - **Save**: Saves all records to `students.txt` and creates a backup `students.bak`.
 - **Load**: Loads records from `students.txt`, rebuilds the record list, and refreshes the display.
@@ -127,7 +127,7 @@ When **Save** is clicked, the application also creates `students.bak` using `Fil
 | `Swing` (`JFrame`, `JTextField`, `JButton`, `JTextArea`, `JScrollPane`) | Graphical user interface |
 | `ActionListener` | Handles button click events |
 | `WindowAdapter` / `WindowListener` | Handles window closing confirmation |
-| `Random` | Generates unique student IDs |
+| `Random` | Generates unique student IDs, checking existing records to prevent duplicates |
 | `Date`, `GregorianCalendar` | Captures record creation date/time |
 | `Vector<Student>` | Stores student records |
 | `Enumeration` | Traverses and displays records (`elements()`, `hasMoreElements()`, `nextElement()`) |

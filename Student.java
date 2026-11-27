@@ -70,7 +70,7 @@ public class Student {
      * This format is used when saving records to students.txt.
      */
     public String toFileString() {
-        return studentId + "," + name + "," + course + "," + mark + "," + getFormattedDate();
+        return String.format("%03d", studentId) + "," + name + "," + course + "," + mark + "," + getFormattedDate();
     }
 
     /**
@@ -103,7 +103,7 @@ public class Student {
      */
     @Override
     public String toString() {
-        return "ID: " + studentId
+        return "ID: " + String.format("%03d", studentId)
                 + " | Name: " + name
                 + " | Course: " + course
                 + " | Mark: " + mark

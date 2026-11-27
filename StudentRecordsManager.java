@@ -50,7 +50,7 @@ public class StudentRecordsManager extends JFrame implements ActionListener {
     private Vector<Student> studentRecords;
     private Stack<Student> undoStack;
 
-    // Utility class for generating random student IDs
+    // Utility class for generating unique student IDs
     private Random random;
 
     // File names used for saving and backup
@@ -195,7 +195,7 @@ public class StudentRecordsManager extends JFrame implements ActionListener {
             double mark = Double.parseDouble(markText);
 
             // Validate mark range
-            if (mark < 0 || mark > 100) {
+            if (Double.isNaN(mark) || Double.isInfinite(mark) || mark < 0 || mark > 100) {
                 JOptionPane.showMessageDialog(this,
                         "Mark must be between 0 and 100.",
                         "Invalid Mark",
@@ -235,18 +235,15 @@ public class StudentRecordsManager extends JFrame implements ActionListener {
     }
 
     /**
-     * Generates a unique random ID that does not duplicate existing records.
+     * Generates a random ID that does not duplicate an existing record.
      */
     private int generateUniqueId() {
         int id;
         boolean unique;
 
         do {
-            // Generate ID in a reasonable range, e.g., 1000 to 9999
             id = 1000 + random.nextInt(9000);
             unique = true;
-
-            // Check for duplicates in the existing Vector
             for (int i = 0; i < studentRecords.size(); i++) {
                 if (studentRecords.get(i).getStudentId() == id) {
                     unique = false;
